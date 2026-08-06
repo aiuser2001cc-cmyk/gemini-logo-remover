@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Watermark Remover — AI Powered</title>
+  <meta name="description" content="Automatically detect and remove Gemini AI watermarks from your images with precision." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="bg-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <div class="app-wrapper">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 4L22.5 17.5L36 20L22.5 22.5L20 36L17.5 22.5L4 20L17.5 17.5L20 4Z" fill="url(#star-grad)" />
+            <line x1="8" y1="32" x2="32" y2="8" stroke="#ff4d6d" stroke-width="3" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="star-grad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8ab4f8"/>
+                <stop offset="0.5" stop-color="#c084fc"/>
+                <stop offset="1" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">Gemini<span class="accent"> Watermark</span> Remover</h1>
+          <p class="app-subtitle">Auto-detect & erase Gemini star logos from any image</p>
+        </div>
+      </div>
+      <div class="badge">
+        <span class="dot"></span> AI Powered
+      </div>
+    </header>
+
+    <!-- Upload Zone -->
+    <section class="upload-section" id="uploadSection">
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept="image/*" hidden />
+        <div class="drop-icon">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+            <circle cx="28" cy="28" r="28" fill="rgba(138,180,248,0.08)"/>
+            <path d="M28 14V34M28 14L20 22M28 14L36 22" stroke="url(#upload-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 38H40" stroke="url(#upload-grad)" stroke-width="2.5" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="upload-grad" x1="16" y1="14" x2="40" y2="38" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8ab4f8"/>
+                <stop offset="1" stop-color="#c084fc"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <p class="drop-title">Drop your image here</p>
+        <p class="drop-sub">or <span class="link" id="browseBtn">browse files</span></p>
+        <p class="drop-formats">PNG · JPG · WEBP · BMP · GIF</p>
+      </div>
+    </section>
+
+    <!-- Processing Panel -->
+    <section class="processing-panel" id="processingPanel" style="display:none">
+      <!-- Canvas Area -->
+      <div class="canvas-area">
+        <div class="canvas-header">
+          <div class="canvas-tabs">
+            <button class="tab active" id="tabOriginal" onclick="switchTab('original')">Original</button>
+            <button class="tab" id="tabResult" onclick="switchTab('result')">Result</button>
+            <button class="tab" id="tabCompare" onclick="switchTab('compare')">Compare</button>
+          </div>
+          <div class="image-info" id="imageInfo"></div>
+        </div>
+        <div class="canvas-wrapper">
+          <!-- Original view -->
+          <div class="canvas-view" id="viewOriginal">
+            <canvas id="canvasOriginal"></canvas>
+            <div class="detected-overlay" id="detectedOverlay"></div>
+          </div>
+          <!-- Result view -->
+          <div class="canvas-view" id="viewResult" style="display:none">
+            <canvas id="canvasResult"></canvas>
+          </div>
+          <!-- Compare view (side-by-side) -->
+          <div class="canvas-view compare-view" id="viewCompare" style="display:none">
+            <div class="compare-side">
+              <span class="compare-label">Before</span>
+              <canvas id="canvasBefore"></canvas>
+            </div>
+            <div class="compare-divider"></div>
+            <div class="compare-side">
+              <span class="compare-label">After</span>
+              <canvas id="canvasAfter"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Control Panel -->
+      <div class="control-panel">
+        <div class="panel-section">
+          <h3 class="panel-title">Detection Settings</h3>
+          <div class="control-group">
+            <label class="control-label">
+              Sensitivity
+              <span class="value-badge" id="sensitivityVal">50</span>
+            </label>
+            <input type="range" class="slider" id="sensitivitySlider" min="10" max="100" value="50" />
+            <div class="slider-hints"><span>Low</span><span>High</span></div>
+          </div>
+          <div class="control-group">
+            <label class="control-label">
+              Patch Size (inpaint)
+              <span class="value-badge" id="patchVal">15</span>px
+            </label>
+            <input type="range" class="slider" id="patchSlider" min="5" max="40" value="15" />
+            <div class="slider-hints"><span>Fine</span><span>Coarse</span></div>
+          </div>
+          <div class="control-group">
+            <label class="control-label">Search Region</label>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="btnCorners" onclick="setRegion('corners')">Corners Only</button>
+              <button class="toggle-btn" id="btnFull" onclick="setRegion('full')">Full Image</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detected Watermarks List -->
+        <div class="panel-section" id="detectionsSection" style="display:none">
+          <h3 class="panel-title">Detected Watermarks <span class="count-badge" id="detectionCount">0</span></h3>
+          <div class="detections-list" id="detectionsList"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="panel-section actions">
+          <button class="btn btn-primary" id="detectBtn" onclick="detectWatermarks()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Detect Watermarks
+          </button>
+          <button class="btn btn-success" id="removeBtn" onclick="removeWatermarks()" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Remove All
+          </button>
+          <button class="btn btn-outline" id="downloadBtn" onclick="downloadResult()" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download
+          </button>
+          <button class="btn btn-ghost" onclick="resetApp()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3"/></svg>
+            New Image
+          </button>
+        </div>
+
+        <!-- Status Log -->
+        <div class="panel-section">
+          <div class="status-log" id="statusLog">
+            <div class="log-entry info">Ready — upload an image to begin</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progress Overlay -->
+    <div class="progress-overlay" id="progressOverlay" style="display:none">
+      <div class="progress-card">
+        <div class="spinner-ring"></div>
+        <p class="progress-title" id="progressTitle">Processing...</p>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p class="progress-sub" id="progressSub">Please wait</p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Gemini Watermark Remover &mdash; Client-side AI image processing. No data is uploaded.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
